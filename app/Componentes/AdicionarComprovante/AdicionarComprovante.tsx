@@ -1,3 +1,5 @@
+"use client";
+import { useSession } from "next-auth/react";
 import React, { useState, SubmitEvent } from "react";
 import { HiOutlinePlus } from "react-icons/hi";
 import ModalDrawer from "../ModalDrawer/ModalDrawer";
@@ -21,6 +23,9 @@ export default function AdicionarComprovante({
     selecionarAnoMes,
     anoMesCarregado,
   } = useComprovantes();
+
+  const { data: session } = useSession();
+  const nomeUsuario = session?.user?.name ?? "";
 
   const handleAdicionarSubmit = async (e: SubmitEvent) => {
     e.preventDefault();
@@ -155,12 +160,7 @@ export default function AdicionarComprovante({
             required
           />
 
-          <input
-            type="text"
-            name="usuarioComprovante"
-            placeholder="Usuário responsável"
-            required
-          />
+          <input type="text" disabled value={nomeUsuario} />
 
           <div className="form-comprovante-dados">
             <input

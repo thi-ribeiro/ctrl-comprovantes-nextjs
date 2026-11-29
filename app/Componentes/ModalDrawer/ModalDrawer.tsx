@@ -30,7 +30,7 @@ export default function ModalDrawer({
         className={styles["drawer-panel"]}
         onClick={(e) => {
           e.stopPropagation();
-          console.log("Drawer panel clicked");
+          //console.log("Drawer panel clicked");
         }}
       >
         <div className={styles["drawer-header"]}>

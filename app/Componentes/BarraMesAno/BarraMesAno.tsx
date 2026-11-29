@@ -16,7 +16,7 @@ const BarraMesAno = () => {
   useEffect(() => {
     fetchDataMesesAnos();
 
-    console.log("anoMesSelecionado:", anoMesSelecionado);
+    //console.log("anoMesSelecionado:", anoMesSelecionado);
     //eslint-disable-next-line react-hooks/exhaustive-deps
   }, [anoMesSelecionado.ano]);
 

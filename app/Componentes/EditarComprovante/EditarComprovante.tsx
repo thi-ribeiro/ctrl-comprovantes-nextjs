@@ -16,7 +16,7 @@ export default function EditarComprovante({
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loadingText, setLoadingText] = useState("Editar");
+  const [loadingText, setLoadingText] = useState("Atualizando...");
 
   useEffect(() => {
     if (itemSelecionado) {
@@ -68,7 +68,7 @@ export default function EditarComprovante({
 
       if (dataComprovante) {
         const [ano, mes] = dataComprovante.split("-");
-        fetchDataComprovantes(ano, mes);
+        await fetchDataComprovantes(ano, mes);
       }
 
       handleFecharAnimado();
@@ -185,7 +185,7 @@ export default function EditarComprovante({
         </div>
 
         <button type="submit" disabled={isSubmitting}>
-          {isSubmitting ? loadingText : "Editar"}
+          {isSubmitting ? loadingText : "Finalizar editação"}
         </button>
       </form>
     </ModalDrawer>
