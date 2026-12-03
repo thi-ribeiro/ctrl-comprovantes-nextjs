@@ -45,56 +45,65 @@ const BarraMesAno = () => {
     selecionarAnoMes(anoEscolha, mesAtivo ?? anoMesSelecionado.mes);
   };
 
-  if (!mesAno)
+  if (!mesAno) {
     return (
-      <div className="generico-centralizado">
+      <div className="barra-mes-ano-estado">
         <p>Carregando listagem de anos / meses ...</p>
       </div>
     );
+  }
 
   return (
-    <div className="listagem-mes-ano-header">
-      <div className="listagem-mes-ano-item">
-        <select
-          className="listagem-mes-ano-select listagem-ano-fix"
-          id="ano"
-          value={anoEscolha}
-          onChange={handleAnoChange}
-        >
-          <option value="" disabled>
-            Selecione o ano:
-          </option>
-          {Object.entries(mesAno).map(([ano]) => (
-            <option key={ano} value={ano}>
-              {ano}
+    <header className="barra-mes-ano-header">
+      <div className="barra-mes-ano-conteudo">
+        <div className="barra-mes-ano-pilula">
+          <select
+            id="ano"
+            aria-label="Selecione o ano"
+            value={anoEscolha}
+            onChange={handleAnoChange}
+            className="barra-mes-ano-select barra-mes-ano-select--ano"
+          >
+            <option value="" disabled>
+              Ano
             </option>
-          ))}
-        </select>
+            {Object.entries(mesAno).map(([ano]) => (
+              <option key={ano} value={ano}>
+                {ano}
+              </option>
+            ))}
+          </select>
+
+          {anoEscolha && mesAno[anoEscolha] && (
+            <select
+              id="mes"
+              aria-label="Selecione o mês"
+              value={mesAtivo}
+              onChange={handleMesChange}
+              className="barra-mes-ano-select barra-mes-ano-select--mes"
+            >
+              {mesAno[anoEscolha].map((mes) => (
+                <option key={mes.num} value={mes.num}>
+                  {mes.nome}
+                </option>
+              ))}
+            </select>
+          )}
+        </div>
 
         {anoEscolha && mesAno[anoEscolha] && (
-          <>
-            <div className="listagem-mes-ano-item">
-              <select
-                className="listagem-mes-ano-select"
-                id="mes"
-                value={mesAtivo}
-                onChange={handleMesChange}
-              >
-                {mesAno[anoEscolha].map((mes) => (
-                  <option key={mes.num} value={mes.num}>
-                    {mes.nome}
-                  </option>
-                ))}
-              </select>
-            </div>
-
-            <button type="button" onClick={() => handleBuscarClick()}>
-              <LuSearch size={20} className="text-gray-700" />
-            </button>
-          </>
+          <button
+            type="button"
+            title="Buscar comprovantes"
+            aria-label="Buscar comprovantes"
+            onClick={handleBuscarClick}
+            className="barra-mes-ano-buscar"
+          >
+            <LuSearch size={18} />
+          </button>
         )}
       </div>
-    </div>
+    </header>
   );
 };
 

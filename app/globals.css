@@ -25,46 +25,121 @@ body {
   font-family: Arial, Helvetica, sans-serif;
 }
 
-.listagem-mes-ano-header {
+/* Barra de seleção de mês e ano */
+.barra-mes-ano-estado {
   display: flex;
-  position: sticky;
-  top: 0;
-  height: auto;
-  padding: 10px 0;
-  border-bottom: 1px solid #ccc;
-  box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
-  background-color: var(--background);
-  z-index: 40;
+  min-height: 9rem;
+  width: 100%;
   align-items: center;
   justify-content: center;
+  padding: 0 1rem;
   text-align: center;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #64748b;
+}
 
-  select,
-  label {
-    padding: 5px;
-    margin: 5px;
-    text-transform: capitalize;
-  }
+.barra-mes-ano-header {
+  position: sticky;
+  top: 0;
+  z-index: 40;
+  border-bottom: 1px solid rgba(226, 232, 240, 0.8);
+  background-color: rgba(255, 255, 255, 0.9);
+  padding: 0.625rem 0.75rem;
+  backdrop-filter: blur(12px);
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
 
-  select {
-    width: auto;
-    text-align: center;
-    border: 1px solid #ccc;
-    border-radius: 4px;
-    background-color: #f9f9f9;
-    cursor: pointer;
-  }
+.barra-mes-ano-conteudo {
+  margin: 0 auto;
+  display: flex;
+  max-width: 42rem;
+  align-items: center;
+  justify-content: center;
+  gap: 0.5rem;
+}
 
-  .listagem-ano-fix {
-    text-transform: none !important;
-  }
-
-  .listagem-mes-ano-item {
-    margin: 0 10px;
-    display: flex;
+@media (min-width: 640px) {
+  .barra-mes-ano-conteudo {
+    gap: 0.625rem;
   }
 }
 
+.barra-mes-ano-pilula {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+  border-radius: 1rem;
+  border: 1px solid #e2e8f0;
+  background-color: rgba(248, 250, 252, 0.8);
+  padding: 0.25rem;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.04);
+}
+
+.barra-mes-ano-select {
+  cursor: pointer;
+  border-radius: 0.75rem;
+  border: 1px solid transparent;
+  background-color: #ffffff;
+  padding: 0.375rem 0.75rem;
+  font-size: 0.875rem;
+  color: #1e293b;
+  transition:
+    border-color 150ms ease,
+    box-shadow 150ms ease;
+}
+
+.barra-mes-ano-select:hover {
+  border-color: #cbd5e1;
+}
+
+.barra-mes-ano-select:focus {
+  outline: none;
+  border-color: #1e293b;
+  box-shadow: 0 0 0 3px rgba(30, 41, 59, 0.1);
+}
+
+.barra-mes-ano-select--ano {
+  font-weight: 600;
+  font-variant-numeric: tabular-nums;
+}
+
+.barra-mes-ano-select--mes {
+  font-weight: 500;
+  text-transform: capitalize;
+}
+
+.barra-mes-ano-select--mes option {
+  text-transform: capitalize;
+}
+
+.barra-mes-ano-buscar {
+  display: flex;
+  height: 2.25rem;
+  width: 2.25rem;
+  flex-shrink: 0;
+  cursor: pointer;
+  align-items: center;
+  justify-content: center;
+  border-radius: 0.75rem;
+  border: none;
+  background-color: #0f172a;
+  color: #ffffff;
+  box-shadow: 0 1px 2px rgba(15, 23, 42, 0.08);
+  transition:
+    background-color 150ms ease,
+    transform 100ms ease;
+}
+
+.barra-mes-ano-buscar:hover {
+  background-color: #1e293b;
+}
+
+.barra-mes-ano-buscar:active {
+  transform: scale(0.95);
+}
+
+/* Elementos flutuantes e login */
 .container-flutuante {
   position: fixed;
   bottom: 20px;
@@ -178,6 +253,7 @@ body {
   }
 }
 
+/* Timeline de comprovantes */
 .timeline-estado {
   display: flex;
   min-height: 12rem;
@@ -412,6 +488,7 @@ body {
   color: #e11d48;
 }
 
+/* Formulários no Drawer */
 .drawer-form {
   display: flex;
   flex-direction: column;

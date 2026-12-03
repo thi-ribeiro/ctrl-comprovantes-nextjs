@@ -1,6 +1,6 @@
 "use client";
 import { useSession } from "next-auth/react";
-import React, { useState, SubmitEvent } from "react";
+import React, { useState } from "react";
 import { HiOutlinePlus } from "react-icons/hi";
 import ModalDrawer from "../ModalDrawer/ModalDrawer";
 import { useComprovantes } from "@/app/Contexto/ComprovanteContext";
@@ -10,6 +10,26 @@ import { apiFetch } from "@/app/lib/apiFetch";
 interface AdicionarComprovanteProps {
   loadingEnd?: boolean;
 }
+
+const CARTOES = ["Banestes", "Caixa", "Bradesco"];
+
+const MOTIVOS = [
+  "Conta de Água",
+  "Conta de Internet",
+  "Conta de Luz",
+  "Conta de Telefone",
+  "Corte de Cabelo",
+  "Email",
+  "Farmácia",
+  "Gás",
+  "Iptu",
+  "Jardim da Paz",
+  "Outros",
+  "Plano de Saúde",
+  "Ração",
+  "Supermercado",
+  "Salário Gustavo",
+];
 
 export default function AdicionarComprovante({
   loadingEnd = false,
@@ -28,10 +48,12 @@ export default function AdicionarComprovante({
   const { data: session } = useSession();
   const nomeUsuario = session?.user?.name ?? "";
 
-  const handleAdicionarSubmit = async (e: SubmitEvent) => {
+  const handleAdicionarSubmit = async (e: React.FormEvent<HTMLFormElement>) => {
     e.preventDefault();
+    if (isSubmitting) return;
+
     const formElement = e.currentTarget;
-    const formData = new FormData(formElement as HTMLFormElement);
+    const formData = new FormData(formElement);
 
     const dataComprovanteStr = formData.get("dataComprovante") as string;
     const usuarioComprovante = nomeUsuario;
@@ -90,7 +112,7 @@ export default function AdicionarComprovante({
 
       // 3. Registo na Base de Dados SQL
       setLoadingText("Salvando no banco SQL...");
-      const response = await fetch(
+      const response = await apiFetch(
         "/Routes/Comprovantes/AdicionarComprovante",
         {
           method: "POST",
@@ -128,7 +150,7 @@ export default function AdicionarComprovante({
         await fetchDataComprovantes(ano, mes);
       }
 
-      (formElement as HTMLFormElement).reset();
+      formElement.reset();
       setIsOpen(false);
     } catch (error) {
       console.error("Erro no processo de salvamento:", error);
@@ -155,86 +177,117 @@ export default function AdicionarComprovante({
         loading={isSubmitting}
         titulo="Adicionar Comprovante"
       >
-        <form onSubmit={handleAdicionarSubmit}>
-          <input
-            type="date"
-            name="dataComprovante"
-            placeholder="Data do Comprovante"
-            defaultValue={new Date().toISOString().split("T")[0]}
-            required
-          />
+        <form onSubmit={handleAdicionarSubmit} className="drawer-form">
+          <div className="drawer-form-grupo">
+            <label htmlFor="dataComprovante" className="drawer-form-label">
+              Data do Comprovante
+            </label>
+            <input
+              id="dataComprovante"
+              type="date"
+              name="dataComprovante"
+              defaultValue={new Date().toISOString().split("T")[0]}
+              disabled={isSubmitting}
+              required
+              className="drawer-form-input"
+            />
+          </div>
 
-          <input
-            type="text"
-            name="usuarioComprovante"
-            disabled
-            value={nomeUsuario}
-          />
+          <div className="drawer-form-grupo">
+            <label htmlFor="usuarioComprovante" className="drawer-form-label">
+              Responsável
+            </label>
+            <input
+              id="usuarioComprovante"
+              type="text"
+              name="usuarioComprovante"
+              disabled
+              value={nomeUsuario}
+              className="drawer-form-input"
+            />
+          </div>
 
-          <div className="form-comprovante-dados">
+          <div className="drawer-form-grupo">
+            <label htmlFor="cartaoComprovante" className="drawer-form-label">
+              Cartão / Banco
+            </label>
             <input
               type="text"
               name="cartaoComprovante"
               id="cartaoComprovante"
               placeholder="Selecione ou digite o cartão..."
               list="lista-cartoes"
+              autoComplete="off"
+              disabled={isSubmitting}
               required
+              className="drawer-form-input"
             />
-
             <datalist id="lista-cartoes">
-              <option value="Banestes" />
-              <option value="Caixa" />
-              <option value="Bradesco" />
+              {CARTOES.map((cartao) => (
+                <option key={cartao} value={cartao} />
+              ))}
             </datalist>
           </div>
 
-          <div className="form-comprovante-dados">
+          <div className="drawer-form-grupo">
+            <label htmlFor="motivoComprovante" className="drawer-form-label">
+              Motivo / Categoria
+            </label>
             <input
               type="text"
               name="motivoComprovante"
               id="motivoComprovante"
               placeholder="Selecione ou digite o motivo..."
               list="lista-motivos"
+              autoComplete="off"
+              disabled={isSubmitting}
               required
+              className="drawer-form-input"
             />
-
             <datalist id="lista-motivos">
-              <option value="Conta de Água" />
-              <option value="Conta de Internet" />
-              <option value="Conta de Luz" />
-              <option value="Conta de Telefone" />
-              <option value="Corte de Cabelo" />
-              <option value="Email" />
-              <option value="Farmácia" />
-              <option value="Gás" />
-              <option value="Iptu" />
-              <option value="Jardim da Paz" />
-              <option value="Outros" />
-              <option value="Plano de Saúde" />
-              <option value="Ração" />
-              <option value="Supermercado" />
-              <option value="Salário Gustavo" />
+              {MOTIVOS.map((motivo) => (
+                <option key={motivo} value={motivo} />
+              ))}
             </datalist>
           </div>
 
-          <input
-            step="0.01"
-            min="0"
-            id="valorComprovante"
-            placeholder="Valor"
-            type="number"
-            name="valorComprovante"
-            required
-          />
+          <div className="drawer-form-grupo">
+            <label htmlFor="valorComprovante" className="drawer-form-label">
+              Valor (R$)
+            </label>
+            <input
+              step="0.01"
+              min="0"
+              id="valorComprovante"
+              placeholder="0,00"
+              type="number"
+              name="valorComprovante"
+              disabled={isSubmitting}
+              required
+              className="drawer-form-input drawer-form-valor"
+            />
+          </div>
 
-          <input
-            type="file"
-            name="arquivoComprovante"
-            accept=".pdf,.jpg,.jpeg,.png"
-            required
-          />
+          <div className="drawer-form-grupo">
+            <label htmlFor="arquivoComprovante" className="drawer-form-label">
+              Arquivo (PDF, JPG, PNG)
+            </label>
+            <input
+              id="arquivoComprovante"
+              type="file"
+              name="arquivoComprovante"
+              accept=".pdf,.jpg,.jpeg,.png"
+              disabled={isSubmitting}
+              required
+              className="drawer-form-input file:mr-3 file:cursor-pointer file:rounded-md file:border-0 file:bg-slate-100 file:px-2.5 file:py-1 file:text-xs file:font-semibold file:text-slate-700 hover:file:bg-slate-200"
+            />
+          </div>
 
-          <button type="submit" disabled={isSubmitting}>
+          <button
+            type="submit"
+            disabled={isSubmitting}
+            className="drawer-form-submit"
+          >
             {isSubmitting ? loadingText : "Adicionar"}
           </button>
         </form>
