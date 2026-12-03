@@ -51,7 +51,7 @@ export default function LoginPage() {
 
         <form onSubmit={handleSubmit} className="form-login">
           <div>
-            <label className="block text-sm font-medium mb-1">Usuário</label>
+            <label>Usuário</label>
             <input
               type="text"
               value={username}
@@ -62,7 +62,7 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="block text-sm font-medium mb-1">Senha</label>
+            <label>Senha</label>
             <input
               type="password"
               value={password}

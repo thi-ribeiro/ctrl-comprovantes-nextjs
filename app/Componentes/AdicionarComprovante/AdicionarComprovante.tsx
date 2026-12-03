@@ -5,6 +5,7 @@ import { HiOutlinePlus } from "react-icons/hi";
 import ModalDrawer from "../ModalDrawer/ModalDrawer";
 import { useComprovantes } from "@/app/Contexto/ComprovanteContext";
 import { uploadFiles } from "@/app/utils/uploadthing";
+import { apiFetch } from "@/app/lib/apiFetch";
 
 interface AdicionarComprovanteProps {
   loadingEnd?: boolean;
@@ -33,7 +34,7 @@ export default function AdicionarComprovante({
     const formData = new FormData(formElement as HTMLFormElement);
 
     const dataComprovanteStr = formData.get("dataComprovante") as string;
-    const usuarioComprovante = formData.get("usuarioComprovante") as string;
+    const usuarioComprovante = nomeUsuario;
     const cartaoComprovante = formData.get("cartaoComprovante") as string;
     const motivoComprovante = formData.get("motivoComprovante") as string;
     const valorComprovante = formData.get("valorComprovante") as string;
@@ -53,10 +54,13 @@ export default function AdicionarComprovante({
       formDataLocal.append("data", dataComprovanteStr);
       formDataLocal.append("comprovante", file);
 
-      const resLocal = await fetch("http://192.168.1.14:666/salvar-arquivo", {
-        method: "POST",
-        body: formDataLocal,
-      });
+      const resLocal = await apiFetch(
+        "http://192.168.1.14:666/salvar-arquivo",
+        {
+          method: "POST",
+          body: formDataLocal,
+        },
+      );
 
       if (!resLocal.ok) {
         throw new Error(
@@ -160,7 +164,12 @@ export default function AdicionarComprovante({
             required
           />
 
-          <input type="text" disabled value={nomeUsuario} />
+          <input
+            type="text"
+            name="usuarioComprovante"
+            disabled
+            value={nomeUsuario}
+          />
 
           <div className="form-comprovante-dados">
             <input

@@ -4,6 +4,8 @@ import { createContext, useContext, useState, ReactNode, useMemo } from "react";
 import { Comprovante2, EstruturaMesAno } from "../types";
 import _ from "lodash";
 
+import { apiFetch } from "@/app/lib/apiFetch";
+
 interface ComprovantesContextType {
   loadingComprovantes: boolean;
   loadingMesesAnos: boolean;
@@ -73,7 +75,7 @@ export function ComprovantesProvider({ children }: ComprovantesProviderProps) {
     setloadingComprovantes(true);
 
     try {
-      const response = await fetch(
+      const response = await apiFetch(
         `/Routes/Comprovantes?acao=dados&ano=${ano}&mes=${mes}`,
       );
       if (!response.ok) throw new Error(`Erro HTTP ${response.status}`);
@@ -93,7 +95,7 @@ export function ComprovantesProvider({ children }: ComprovantesProviderProps) {
   const fetchDataMesesAnos = async (): Promise<EstruturaMesAno | null> => {
     try {
       setloadingMesesAnos(true);
-      const response = await fetch("/Routes/Comprovantes?acao=listarAnos");
+      const response = await apiFetch("/Routes/Comprovantes?acao=listarAnos");
       if (!response.ok) {
         throw new Error(`HTTP error! status: ${response.status}`);
       }
@@ -145,7 +147,7 @@ export function ComprovantesProvider({ children }: ComprovantesProviderProps) {
       const { ano, mes } = separaMesAno(dataT);
 
       // 1. apaga no banco primeiro (se falhar, nada mais é apagado)
-      const response = await fetch(
+      const response = await apiFetch(
         `/Routes/Comprovantes/DeletarComprovante?id=${id}`,
         { method: "DELETE" },
       );

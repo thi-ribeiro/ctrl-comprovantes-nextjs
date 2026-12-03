@@ -2,11 +2,32 @@ import React, { useState, useEffect } from "react";
 import ModalDrawer from "../ModalDrawer/ModalDrawer";
 import { useComprovantes } from "@/app/Contexto/ComprovanteContext";
 import { Comprovante2 } from "../../types";
+import { apiFetch } from "@/app/lib/apiFetch"; // ajuste o caminho se o seu apiFetch estiver em outro lugar
 
 interface EditarComprovanteProps {
   itemSelecionado: Comprovante2 | null;
   onClose: () => void;
 }
+
+const MOTIVOS = [
+  "Conta de Água",
+  "Conta de Internet",
+  "Conta de Luz",
+  "Conta de Telefone",
+  "Corte de Cabelo",
+  "Email",
+  "Farmácia",
+  "Gás",
+  "Iptu",
+  "Jardim da Paz",
+  "Outros",
+  "Plano de Saúde",
+  "Ração",
+  "Supermercado",
+  "Salário Gustavo",
+];
+
+const CARTOES = ["Banestes", "Caixa", "Bradesco"];
 
 export default function EditarComprovante({
   itemSelecionado,
@@ -16,7 +37,7 @@ export default function EditarComprovante({
 
   const [isOpen, setIsOpen] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
-  const [loadingText, setLoadingText] = useState("Atualizando...");
+  const [loadingText] = useState("Atualizando...");
 
   useEffect(() => {
     if (itemSelecionado) {
@@ -47,24 +68,28 @@ export default function EditarComprovante({
 
     setIsSubmitting(true);
     try {
-      const response = await fetch(`/Routes/Comprovantes/EditarComprovante/`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          data: {
-            idComprovante: id,
-            dataComprovante,
-            usuarioComprovante: formData.get("usuarioComprovante"),
-            cartaoComprovante: formData.get("cartaoComprovante"),
-            motivoComprovante: formData.get("motivoComprovante"),
-            valorComprovante: formData.get("valorComprovante"),
-          },
-        }),
-      });
+      const response = await apiFetch(
+        `/Routes/Comprovantes/EditarComprovante/`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            data: {
+              idComprovante: id,
+              dataComprovante,
+              usuarioComprovante: formData.get("usuarioComprovante"),
+              cartaoComprovante: formData.get("cartaoComprovante"),
+              motivoComprovante: formData.get("motivoComprovante"),
+              valorComprovante: formData.get("valorComprovante"),
+            },
+          }),
+        },
+      );
 
       const result = await response.json();
-      if (!response.ok)
+      if (!response.ok) {
         throw new Error(result.erro || "Erro ao editar comprovante.");
+      }
 
       if (dataComprovante) {
         const [ano, mes] = dataComprovante.split("-");
@@ -94,26 +119,47 @@ export default function EditarComprovante({
       <form
         key={itemSelecionado.idComprovante}
         onSubmit={(e) => handleEditarSubmit(e, itemSelecionado.idComprovante)}
+        className="drawer-form"
       >
-        <input
-          type="date"
-          name="dataComprovante"
-          defaultValue={
-            itemSelecionado.data ? itemSelecionado.data.slice(0, 10) : ""
-          }
-          required
-        />
-
-        <input
-          type="text"
-          name="usuarioComprovante"
-          placeholder="Usuário responsável"
-          required
-          defaultValue={itemSelecionado.usuarioComprovante}
-        />
-
-        <div className="form-comprovante-dados">
+        <div className="drawer-form-grupo">
+          <label htmlFor="dataComprovante" className="drawer-form-label">
+            Data
+          </label>
           <input
+            id="dataComprovante"
+            type="date"
+            name="dataComprovante"
+            defaultValue={
+              itemSelecionado.data ? itemSelecionado.data.slice(0, 10) : ""
+            }
+            required
+            disabled={isSubmitting}
+            className="drawer-form-input"
+          />
+        </div>
+
+        <div className="drawer-form-grupo">
+          <label htmlFor="usuarioComprovante" className="drawer-form-label">
+            Responsável
+          </label>
+          <input
+            id="usuarioComprovante"
+            type="text"
+            name="usuarioComprovante"
+            placeholder="Usuário responsável"
+            required
+            defaultValue={itemSelecionado.usuarioComprovante}
+            disabled
+            className="drawer-form-input"
+          />
+        </div>
+
+        <div className="drawer-form-grupo">
+          <label htmlFor="cartaoComprovante" className="drawer-form-label">
+            Cartão / Banco
+          </label>
+          <input
+            id="cartaoComprovante"
             type="text"
             name="cartaoComprovante"
             placeholder="Selecione ou digite o cartão..."
@@ -121,70 +167,78 @@ export default function EditarComprovante({
             required
             defaultValue={itemSelecionado.cartaoComprovante}
             autoComplete="off"
+            disabled={isSubmitting}
             onFocus={(e) => e.target.select()}
+            className="drawer-form-input"
           />
           <datalist id="lista-cartoes">
-            <option value="Banestes" />
-            <option value="Caixa" />
-            <option value="Bradesco" />
+            {CARTOES.map((cartao) => (
+              <option key={cartao} value={cartao} />
+            ))}
           </datalist>
         </div>
 
-        <div className="form-comprovante-dados">
+        <div className="drawer-form-grupo">
+          <label htmlFor="motivoComprovante" className="drawer-form-label">
+            Motivo / Categoria
+          </label>
           <input
+            id="motivoComprovante"
             type="text"
             name="motivoComprovante"
             placeholder="Selecione ou digite o motivo..."
             list="lista-motivos"
             required
             defaultValue={itemSelecionado.motivoComprovante}
+            disabled={isSubmitting}
+            className="drawer-form-input"
           />
           <datalist id="lista-motivos">
-            <option value="Conta de Água" />
-            <option value="Conta de Internet" />
-            <option value="Conta de Luz" />
-            <option value="Conta de Telefone" />
-            <option value="Corte de Cabelo" />
-            <option value="Email" />
-            <option value="Farmácia" />
-            <option value="Gás" />
-            <option value="Iptu" />
-            <option value="Jardim da Paz" />
-            <option value="Outros" />
-            <option value="Plano de Saúde" />
-            <option value="Ração" />
-            <option value="Supermercado" />
-            <option value="Salário Gustavo" />
+            {MOTIVOS.map((motivo) => (
+              <option key={motivo} value={motivo} />
+            ))}
           </datalist>
         </div>
 
-        <input
-          step="0.01"
-          min="0"
-          type="number"
-          name="valorComprovante"
-          placeholder="Valor"
-          defaultValue={Number(itemSelecionado.valorComprovante ?? 0).toFixed(
-            2,
-          )}
-          required
-        />
-
-        <div className="edit-link-comprovante">
-          <h1>Link atual: </h1>
-          <a
-            href={itemSelecionado.linkComprovante}
-            target="_blank"
-            rel="noopener noreferrer"
-            onClick={() =>
-              window.open(itemSelecionado.linkComprovante, "_blank")
-            }
-          >
-            {itemSelecionado.linkComprovante}
-          </a>
+        <div className="drawer-form-grupo">
+          <label htmlFor="valorComprovante" className="drawer-form-label">
+            Valor (R$)
+          </label>
+          <input
+            id="valorComprovante"
+            step="0.01"
+            min="0"
+            type="number"
+            name="valorComprovante"
+            placeholder="0,00"
+            defaultValue={Number(itemSelecionado.valorComprovante ?? 0).toFixed(
+              2,
+            )}
+            required
+            disabled={isSubmitting}
+            className="drawer-form-input drawer-form-valor"
+          />
         </div>
 
-        <button type="submit" disabled={isSubmitting}>
+        {itemSelecionado.linkComprovante && (
+          <div className="drawer-form-link-box">
+            <span className="drawer-form-label">Link atual</span>
+            <a
+              href={itemSelecionado.linkComprovante}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="drawer-form-link"
+            >
+              {itemSelecionado.linkComprovante}
+            </a>
+          </div>
+        )}
+
+        <button
+          type="submit"
+          disabled={isSubmitting}
+          className="drawer-form-submit"
+        >
           {isSubmitting ? loadingText : "Finalizar editação"}
         </button>
       </form>

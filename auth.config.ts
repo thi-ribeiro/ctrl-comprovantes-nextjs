@@ -1,19 +1,24 @@
 // auth.config.ts
 import type { NextAuthConfig } from "next-auth";
+import { NextResponse } from "next/server";
 
 export const authConfig = {
   pages: {
-    signIn: "/login", // <-- ESSENCIAL para o NextAuth saber para onde mandar
+    signIn: "/login",
   },
-  providers: [], // seus provedores ou credentials config básica
+  session: {
+    strategy: "jwt",
+    maxAge: 24 * 60 * 60, // 1 dia
+  },
+  providers: [],
   callbacks: {
     authorized({ auth, request: { nextUrl } }) {
       const isLoggedIn = !!auth?.user;
       const username = auth?.user?.name;
       const { pathname } = nextUrl;
 
-      // 1. Rotas estritamente públicas (qualquer um acessa)
-      const publicRoutes = ["/login", "/api/auth"];
+      // 1. Rotas estritamente públicas (inclui webhook/callback do UploadThing)
+      const publicRoutes = ["/login", "/api/auth", "/api/uploadthing"];
       if (publicRoutes.some((route) => pathname.startsWith(route))) {
         return true;
       }
@@ -23,8 +28,24 @@ export const authConfig = {
         return isLoggedIn && username === "thiagorf";
       }
 
-      // 3. Para todo o resto do sistema, exige apenas estar logado
-      return isLoggedIn;
+      // 3. Se não estiver logado:
+      if (!isLoggedIn) {
+        // Chamadas de API / dados recebem 401 JSON em vez de redirect HTML para /login
+        const isDataRoute =
+          pathname.startsWith("/Routes/") || pathname.startsWith("/api/");
+
+        if (isDataRoute) {
+          return NextResponse.json(
+            { error: "Não autenticado" },
+            { status: 401 },
+          );
+        }
+
+        // Páginas normais seguem o fluxo padrão (NextAuth redireciona para /login)
+        return false;
+      }
+
+      return true;
     },
   },
 } satisfies NextAuthConfig;
